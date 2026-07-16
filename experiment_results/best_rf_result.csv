@@ -1,0 +1,2 @@
+experiment,model,phase,n_estimators,max_depth,min_samples_split,accuracy,precision,recall,f1_score,tn,fp,fn,tp
+8,Random Forest,max_depth,200,15,5,0.8379629629629629,0.843558282208589,0.8358662613981763,0.8396946564885496,268,51,54,275

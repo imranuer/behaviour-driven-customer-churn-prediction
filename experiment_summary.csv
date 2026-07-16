@@ -1,0 +1,3 @@
+model,best_experiment,best_parameters,best_accuracy,best_f1_weighted
+ANN,1,"validation_split=90/10, batch_size=8, learning_rate=0.1",0.9298611111111111,0.8960662308584223
+Random Forest,1,"n_estimators=100, max_depth=10, min_samples_split=5",0.9291666666666667,0.8957193424526038

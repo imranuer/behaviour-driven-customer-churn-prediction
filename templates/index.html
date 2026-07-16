@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Churn Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div>
+            <div class="brand-box">
+                <div class="brand-icon">🛒</div>
+                <h2>Customer Churn<br>Prediction</h2>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="/" class="nav-link active">🏠 Dashboard</a>
+                <a href="/products" class="nav-link">📦 Products</a>
+                <a href="/orders" class="nav-link">🧾 Orders</a>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="cart-icon">🛒</div>
+            <p>by Imran Shah</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="page-header">
+            <div>
+                <h1>Customer Churn Prediction</h1>
+                <p>Predict the likelihood of customer churn based on product and behaviour data.</p>
+            </div>
+
+            <div class="forecast-card">
+                <span>Forecast Period</span>
+                <strong>Next 1 - 3 Months</strong>
+            </div>
+        </div>
+
+        <section class="prediction-card">
+
+            <div class="prediction-card-header">
+                <div class="header-icon">📈</div>
+                <div>
+                    <h2>Prediction Input</h2>
+                    <p>Select a product type and brand to predict churn risk for the next three months.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="prediction-form">
+
+                <div class="form-grid">
+
+                    <div class="form-section product-section">
+                        <h3>🛍️ Product Information</h3>
+
+                        <div class="input-group">
+                            <label>Product Type</label>
+
+                            <select name="product_type" required>
+                                <option value="">Select Product Type</option>
+
+                                {% for product_type in product_brand_map.keys() %}
+                                <option value="{{ product_type }}"
+                                    {% if selected_product == product_type %}selected{% endif %}>
+                                    {{ product_type.title() }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Brand</label>
+
+                            <select name="brand" required>
+                                <option value="">Select Brand</option>
+                            </select>
+                        </div>
+
+                        <div class="note-box">
+                            <strong>ⓘ Note</strong>
+                            <p>
+                                The system will show churn predictions for the
+                                next 1, 2, and 3 months.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-section behaviour-section">
+                        <h3>👤 Customer Behaviour Information</h3>
+
+                        <div class="behaviour-grid">
+
+                            <div class="input-group">
+                                <label>Total Orders</label>
+                                <input type="number" name="total_orders"
+                                    placeholder="Example: 12" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Total Spent (RM)</label>
+                                <input type="number" step="0.01"
+                                    name="total_spent"
+                                    placeholder="Example: 1500" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Average Order Value (RM)</label>
+                                <input type="number" step="0.01"
+                                    name="avg_order_value"
+                                    placeholder="Example: 125" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Total Quantity Purchased</label>
+                                <input type="number" name="total_quantity"
+                                    placeholder="Example: 20" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Days Since Last Purchase</label>
+                                <input type="number"
+                                    name="days_since_last_order"
+                                    placeholder="Example: 7" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label>View Count</label>
+                                <input type="number" name="view_count"
+                                    placeholder="Example: 40" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Cart Count</label>
+                                <input type="number" name="cart_count"
+                                    placeholder="Example: 10" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Purchase Count</label>
+                                <input type="number" name="purchase_count"
+                                    placeholder="Example: 12" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Wishlist Count</label>
+                                <input type="number" name="wishlist_count"
+                                    placeholder="Example: 5" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Total Events</label>
+                                <input type="number" name="total_events"
+                                    placeholder="Example: 67" required>
+                            </div>
+
+                            <div class="input-group full-width">
+                                <label>Conversion Rate</label>
+                                <input type="number" step="0.01"
+                                    name="conversion_rate"
+                                    placeholder="Example: 0.30" required>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="button-wrapper">
+                    <button type="submit" class="predict-btn">
+                        Predict Next 3 Months
+                    </button>
+                </div>
+
+            </form>
+
+            {% if error %}
+            <div class="result-box error-box">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            {% if prediction_results %}
+            <div class="result-box">
+
+                <h2>Prediction Results</h2>
+
+                <div class="prediction-summary">
+                    <p>
+                        <strong>Product Type:</strong>
+                        {{ selected_product }}
+                    </p>
+
+                    <p>
+                        <strong>Brand:</strong>
+                        {{ selected_brand }}
+                    </p>
+                </div>
+
+                <div class="forecast-results">
+                    {% for prediction in prediction_results %}
+                    <div class="prediction-status">
+                        <p class="forecast-period">
+                            Next {{ prediction.month }} Month{% if prediction.month > 1 %}s{% endif %}
+                        </p>
+
+                        <p>
+                            <strong>Churn Probability:</strong>
+                            {{ prediction.accuracy_percentage }}%
+                        </p>
+
+                        <h3>{{ prediction.result }}</h3>
+                        <p>{{ prediction.explanation }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+
+const productBrandMap = {{ product_brand_map | tojson }};
+const selectedBrand = {{ selected_brand | tojson }};
+
+const productSelect =
+document.querySelector('select[name="product_type"]');
+
+const brandSelect =
+document.querySelector('select[name="brand"]');
+
+function updateBrandDropdown() {
+    const selectedProduct = productSelect.value;
+
+    brandSelect.innerHTML =
+    '<option value="">Select Brand</option>';
+
+    if (!selectedProduct) {
+        return;
+    }
+
+    const brands =
+    productBrandMap[selectedProduct] || [];
+
+    brands.forEach(function(brand) {
+        const option =
+        document.createElement("option");
+
+        option.value = brand;
+
+        option.textContent =
+        brand.charAt(0).toUpperCase() +
+        brand.slice(1);
+
+        if (brand === selectedBrand) {
+            option.selected = true;
+        }
+
+        brandSelect.appendChild(option);
+    });
+}
+
+function autofillBehaviourData() {
+    const productType = productSelect.value;
+    const brand = brandSelect.value;
+
+    if (!productType || !brand) {
+        return;
+    }
+
+    fetch(
+        `/get_behavior_data?product_type=${encodeURIComponent(productType)}&brand=${encodeURIComponent(brand)}`
+    )
+    .then(response => response.json())
+    .then(data => {
+        document.querySelector(
+            'input[name="total_orders"]'
+        ).value = data.total_orders || 0;
+
+        document.querySelector(
+            'input[name="total_spent"]'
+        ).value = data.total_spent || 0;
+
+        document.querySelector(
+            'input[name="avg_order_value"]'
+        ).value = data.avg_order_value || 0;
+
+        document.querySelector(
+            'input[name="total_quantity"]'
+        ).value = data.total_quantity || 0;
+
+        document.querySelector(
+            'input[name="days_since_last_order"]'
+        ).value = data.days_since_last_order || 0;
+
+        document.querySelector(
+            'input[name="view_count"]'
+        ).value = data.view_count || 0;
+
+        document.querySelector(
+            'input[name="cart_count"]'
+        ).value = data.cart_count || 0;
+
+        document.querySelector(
+            'input[name="purchase_count"]'
+        ).value = data.purchase_count || 0;
+
+        document.querySelector(
+            'input[name="wishlist_count"]'
+        ).value = data.wishlist_count || 0;
+
+        document.querySelector(
+            'input[name="total_events"]'
+        ).value = data.total_events || 0;
+
+        document.querySelector(
+            'input[name="conversion_rate"]'
+        ).value = data.conversion_rate || 0;
+    })
+    .catch(error => {
+        console.log("Auto Fill Error:", error);
+    });
+}
+
+productSelect.addEventListener(
+    "change",
+    function() {
+        updateBrandDropdown();
+    }
+);
+
+brandSelect.addEventListener(
+    "change",
+    autofillBehaviourData
+);
+
+window.onload = function() {
+    updateBrandDropdown();
+};
+
+</script>
+
+</body>
+</html>

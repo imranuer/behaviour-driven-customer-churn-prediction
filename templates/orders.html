@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Orders Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div>
+            <div class="brand-box">
+                <div class="brand-icon">🛒</div>
+                <h2>Customer Churn<br>Prediction</h2>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="/" class="nav-link">🏠 Dashboard</a>
+                <a href="/products" class="nav-link">📦 Products</a>
+                <a href="/orders" class="nav-link active">🧾 Orders</a>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="cart-icon">🛒</div>
+            <p>by Imran Shah</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="page-header">
+            <div>
+                <h1>Orders Analytics</h1>
+                <p>Analyse monthly purchasing trends and top-performing products.</p>
+            </div>
+
+            <div class="forecast-card">
+                <span>Analytics Module</span>
+                <strong>Order Trends</strong>
+            </div>
+        </div>
+
+        <section class="prediction-card">
+
+            <div class="prediction-card-header">
+                <div class="header-icon">🧾</div>
+                <div>
+                    <h2>Order Analysis</h2>
+                    <p>Select a month and year to view the top purchased products.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="analytics-form">
+
+                <div class="input-group">
+                    <label>Month</label>
+                    <select name="month" required>
+                        <option value="">Choose Month</option>
+
+                        {% set months = [
+                            (1,'January'),
+                            (2,'February'),
+                            (3,'March'),
+                            (4,'April'),
+                            (5,'May'),
+                            (6,'June'),
+                            (7,'July'),
+                            (8,'August'),
+                            (9,'September'),
+                            (10,'October'),
+                            (11,'November'),
+                            (12,'December')
+                        ] %}
+
+                        {% for num,name in months %}
+                        <option value="{{ num }}"
+                            {% if selected_month == num %}selected{% endif %}>
+                            {{ name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Year</label>
+                    <select name="year" required>
+                        <option value="">Choose Year</option>
+
+                        {% for year in range(2015, 2026) %}
+                        <option value="{{ year }}"
+                            {% if selected_year == year %}selected{% endif %}>
+                            {{ year }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="analytics-btn">Search Orders</button>
+
+            </form>
+
+            {% if selected_month and selected_year %}
+
+                {% if top10 %}
+                <div class="table-container">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Product Name</th>
+                                <th>Brand</th>
+                                <th>Total Purchase</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for row in top10 %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ row.product_name }}</td>
+                                <td>{{ row.brand }}</td>
+                                <td>{{ row.total_purchase }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    No order data found for the selected month and year.
+                </div>
+                {% endif %}
+
+            {% else %}
+            <div class="empty-state">
+                Select month and year to view the top 10 most purchased items.
+            </div>
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
